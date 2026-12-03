@@ -8,6 +8,7 @@
 #include "MiniMaxAi.h"
 #include <string>
 #include "Tournament.h"
+#include "BoardAnimation.h"
 
 int main(int argumentCount, char* argumentValue[])
 {
@@ -22,6 +23,7 @@ int main(int argumentCount, char* argumentValue[])
 
     Buttons button;
     Board board;
+    BoardAnimation animation;
     char currentPlayer = 'X'; // Player X starts
     bool gameOver = false;
     Menu menu;
@@ -42,6 +44,7 @@ int main(int argumentCount, char* argumentValue[])
             if (menu.IsFinished())
             {
                 board = Board();
+                animation.Stop();
                 currentPlayer = 'X';
                 gameOver = false;
                 delete aiX;
@@ -68,6 +71,7 @@ int main(int argumentCount, char* argumentValue[])
 
         if (IsKeyReleased(KEY_M))
         {
+            animation.Stop();
             menu.Reset();
             inMenu = true;
             continue;
@@ -76,29 +80,41 @@ int main(int argumentCount, char* argumentValue[])
         if (IsKeyReleased(KEY_R))
         {
             board = Board();
+            animation.Stop();
             currentPlayer = 'X';
             gameOver = false;
             lastMoveTime = GetTime();
         }
+        animation.Update();
+        bool animating = animation.IsPlaying();
+        if (animating)
+        {
+            lastMoveTime = GetTime(); 
+        }
+
         int selectedColumn = -1;
         AiPlayer* currentAi = aiO;
         if (currentPlayer == 'X')
         {
             currentAi = aiX;
         }
-
-        if (currentAi == nullptr)
+        if (!animating)
         {
-            selectedColumn = button.CheckButtonClick(board.GetCols());
-        }
-        else if (!gameOver && GetTime() - lastMoveTime >= 0.6) // wait 0.6 seconds so you can see the AI move
-        {
-            selectedColumn = currentAi->ChooseMove(board);
+            if (currentAi == nullptr)
+            {
+                selectedColumn = button.CheckButtonClick(board.GetCols());
+            }
+            else if (!gameOver && GetTime() - lastMoveTime >= 0.6) // wait 0.6 seconds so you can see the AI move
+            {
+                selectedColumn = currentAi->ChooseMove(board);
+            }
         }
 
 		if (!gameOver && selectedColumn != -1 && selectedColumn < board.GetCols() && !board.IsColumnFull(selectedColumn))
 		{
+            Board boardBeforeMove = board;
             board.MakeMove(selectedColumn, currentPlayer);
+            animation.Start(boardBeforeMove, selectedColumn, currentPlayer);
             lastMoveTime = GetTime();
             if (board.GetWinner() != ' ')
             {
@@ -121,11 +137,18 @@ int main(int argumentCount, char* argumentValue[])
         BeginDrawing();
         ClearBackground(BLACK);
 
+        if (animation.IsPlaying())
+        {
+            animation.Draw();
+        }
+        else
+        {
+            button.DrawButton(board.GetCols());
+            board.DrawBoard();
+        }
 
-        button.DrawButton(board.GetCols());
-        board.DrawBoard();
 
-        if (gameOver)
+        if (gameOver && !animation.IsPlaying())
         {
             if (board.GetWinner() == 'X')
             {
@@ -152,11 +175,11 @@ int main(int argumentCount, char* argumentValue[])
             }
         }
 
-        if (gameOver)
+        if (gameOver && !animation.IsPlaying())
         {
             DrawText("Press R to restart", 1350, 20, 40, WHITE);
         }
-        else
+        else if(!gameOver)
         {
             int movesUntilGravityShift = 4 - (board.GetMoveCount() % 4);
             DrawText(TextFormat("Gravity Shift in: %d", movesUntilGravityShift), 1350, 20, 40, WHITE);

@@ -159,6 +159,7 @@ kernel32.lib;</AdditionalDependencies>
   <ItemGroup>
     <ClInclude Include="AiPlayer.h" />
     <ClInclude Include="Board.h" />
+    <ClInclude Include="BoardAnimation.h" />
     <ClInclude Include="Buttons.h" />
     <ClInclude Include="Constants.h" />
     <ClInclude Include="main.h" />
@@ -170,6 +171,7 @@ kernel32.lib;</AdditionalDependencies>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Board.cpp" />
+    <ClCompile Include="BoardAnimation.cpp" />
     <ClCompile Include="Buttons.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Menu.cpp" />
