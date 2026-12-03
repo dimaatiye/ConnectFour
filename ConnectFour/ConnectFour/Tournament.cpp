@@ -15,6 +15,14 @@ const int AI_RANDOM = 0;
 const int AI_MINIMAX = 1;
 const int AI_MCTS = 2;
 
+/**
+ * @brief A function used to create an instance of one of the Ai algorithms
+ * 
+ * @param t_type Specifies the Ai you want to create (AI_MINIMAX, AI_MCTS, AI_RANDOM) 
+ * @param t_setting Specifies the difficulty setting for the chosen algorithm (Depth for minimax, iterations for MCTS, random ignores)
+ * @param t_piece Specifies which piece (Red or Yellow) you want the algorithm to play
+ * @return Returns a pointer to the newly created ai
+ */
 AiPlayer* CreateAi(int t_type, int t_setting, char t_piece)
 {
 	AiPlayer* ai;
@@ -36,6 +44,11 @@ AiPlayer* CreateAi(int t_type, int t_setting, char t_piece)
 	return ai;
 }
 
+/**
+ * @brief Used to query the string name of an Ai, used for printing when displaying results
+ * @param t_type The type of Ai you are getting the string name for
+ * @return Returns a string of the Ai algorithms name (Minimax, MCTS, Random)
+ */
 const char* GetAiName(int t_type)
 {
 	if (t_type == AI_MINIMAX)
@@ -49,18 +62,27 @@ const char* GetAiName(int t_type)
 	return "Random";
 }
 
+/**
+ * @brief The struct which holds all the information needed to print out a results file
+ */
 struct GameResult
 {
-	char winner;
-	int totalMoves;
-	double redAiTotalMs; // Total time the red player Ai spent thinking
-	int redAiMoves; // Total Moves made by Red
-	double yellowAiTotalMs; // Total time the yellow player spent thinking
-	int yellowAiMoves; // Total moves made by Yellow
-	bool illegalMove; // This should always be false unless theres something wrong with our algorithms!
+	char winner; ///< For keeping track of the winner
+	int totalMoves; ///< How many moves the entire game took to complete
+	double redAiTotalMs; ///< Total time the red player Ai spent thinking
+	int redAiMoves; ///< Total Moves made by Red
+	double yellowAiTotalMs; ///< Total time the yellow player spent thinking
+	int yellowAiMoves; ///< Total moves made by Yellow
+	bool illegalMove; ///< This should always be false unless theres something wrong with our algorithms! Becomes true if one of the Ai tries to place a piece in a full column
 };
 
-
+/**
+ * @brief Plays out a single game between 2 chosen Ai. Updates the results struct as it runs.  Also keeps track of how long the Ai thought about its moves
+ * @param t_red Which Ai is playing the red pieces
+ * @param t_yellow  Which Ai is playing the yellow pieces
+ * @param t_randomOpeningMoves The number of random opening moves that should be played before the Ai take over, without this they often play the same games repeatedly
+ * @return Returns the updated GameResult stuct with the results of that game
+ */
 GameResult PlayGame(AiPlayer* t_red, AiPlayer* t_yellow, int t_randomOpeningMoves)
 {
 	GameResult results = {};
@@ -135,7 +157,23 @@ GameResult PlayGame(AiPlayer* t_red, AiPlayer* t_yellow, int t_randomOpeningMove
 	results.totalMoves = board.GetMoveCount();
 	return results;
 }
-
+/**
+ * @brief Runs a set of games between 2 Ai with a specified number of games in the match.
+ * Switches sides after each game to remove the advantage of going first
+ * Two copies of each Ai are created, one for each colour that Ai will play
+ * Each games results are written into one row of a CSV file for export to excel as well as being printed to the console
+ * Calculates the 95% confidence margin to give measure of how reliable the results are, calculated as 1.96 * sqrt(p(1-p) / n) where p is the score and n is the number of games
+ * @param t_name The name of the experiment being run
+ * @param t_typeA  The algortihm that will play as Ai A
+ * @param t_settingA The Setting used for Ai A, depth for minimax, iterations for MCTS
+ * @param t_typeB  The algorithm that will play as Ai B
+ * @param t_settingB The Setting used for Ai B, depth for minimax, iterations for MCTS
+ * @param t_numOfGames The number of games that will be played in this match
+ * @param t_randomOpeningMoves The number of random opening moves to be played before the Ai take over
+ * @param t_csv The CSV file that the results will be written to
+ * 
+ * @note Scores are calculated from A's point of view so its key to make whatever Ai you want to test be A
+ */
 void RunMatch(std::string t_name, int t_typeA, int t_settingA, int t_typeB, int t_settingB, int t_numOfGames, int t_randomOpeningMoves, std::ofstream& t_csv)
 {
 	AiPlayer* aAsRed = CreateAi(t_typeA, t_settingA, 'X');
@@ -225,7 +263,7 @@ void RunMatch(std::string t_name, int t_typeA, int t_settingA, int t_typeB, int 
 			<< redAvgMs << ","
 			<< yellowAvgMs << ","
 			<< illegal << "\n";
-
+		// Prints after 10 games have been played, just a check to make sure the experiment is still running
 		if ((game + 1) % 10 == 0)
 		{
 			std::cout << "  " << game + 1 << "/" << t_numOfGames << " games played\r" << std::flush;
@@ -244,7 +282,13 @@ void RunMatch(std::string t_name, int t_typeA, int t_settingA, int t_typeB, int 
 	delete bAsRed;
 	delete bAsYellow;
 }
-
+/**
+ * @brief Runs a set of Ai vs Ai experiments without opening a game window and prints the results into a CSV file
+ * Sets its own seed for randmom as it doesnt use the same code as the main game
+ * Started by providing --tournament as a command line argument when running the game exe from the terminal
+ * Creates the CSV file used for writing the reults to
+ * Runs 200 games per experiment
+ */
 void RunTournament()
 {
 	std::cout << "Tournament Mode\n";
