@@ -51,7 +51,7 @@ struct Node {
  * Each iteration has 4 parts:
  * 1. Select(): This walks down the tree, picking the node with the highest UCT value, stops when it reaches a leaf node (node with no children)
  * 2. Expand(): Takes a leaf node and adds a child node to it for each possible valid move from that postion
- * 3. Simulate(): Plays random moves from each new child node until the game ends
+ * 3. Simulate(): Plays random moves from the node returned by Expand() until the game ends
  * 4. BackPropagate(): Walks back up the tree updating the visits and wins count for every node back up to the root
  * 
  * After all iterations have completed, the ai then plays the move from whatever node was visited the most
@@ -89,7 +89,7 @@ public:
 	int ChooseMove(Board t_board) override;
 
 	/**
-	 * @brief Calculates the Upper Confidence Bound for the nodes in the tree
+	 * @brief Calculates the Upper Confidence Bound for the node in the tree
 	 * 
 	 * UCT = wins / visits + C * sqrt(ln(parent visits) / visits) where C is the exploration constant set as sqrt(2)
 	 * 
@@ -97,7 +97,7 @@ public:
 	 * Equations right side is exploration and prefers moves that havent been explored many times
 	 * 
 	 * @param t_node the node which UCT is to be calculated for 
-	 * @return 
+	 * @return The UCT value or INFINITY if the node has never been visted, causes unvisted nodes to be visited first
 	 */
 	double CalculateUCT(Node* t_node); // Calculates the upper confidence bound for the tree search
 
@@ -117,7 +117,6 @@ public:
 	 * Each child gets a copy of the board with the vaild move made
 	 * 
 	 * @param t_node The leaf node that select returned
-
 	 * @return Returns the first new child node created or the argument node in a case where the game is over at that node 
 	 */
 	Node* Expand(Node* t_node); // Starts at the frontier node found by Select(); makes a valid move then creates a new node with a board where that move has been made for each valid move
@@ -139,7 +138,6 @@ public:
 	 * Every node gets +1 to visits and +1 to wins if playerWhoMoved is the player who won in the simulation
 	 * 
 	 * @param t_node The node the simulation started from
-
 	 * @param t_result The result returned by Simulate() 
 	 */
 	void BackPropagate(Node* t_node, char t_result); // Starting from the node the simulate function ran on, add one to visits, and one to wins if a player has won then move back up the tree node by node doing this for each 
