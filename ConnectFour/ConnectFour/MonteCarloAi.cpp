@@ -5,6 +5,11 @@ void MonteCarloAi::SetDifficulty(int t_difficulty)
 	// Default values
 	m_exploration = std::sqrt(2.0);
 	m_iterations = t_difficulty;
+
+	if (t_difficulty < 1)
+	{
+		t_difficulty = 1;
+	}
 }
 
 int MonteCarloAi::ChooseMove(Board t_board)

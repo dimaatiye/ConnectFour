@@ -181,6 +181,11 @@ void Board::ApplyGravityShift()
 
 void Board::MakeMove(int col, char piece)
 {
+    if (col < 0 || col >= m_cols)
+    {
+        return;
+    }
+
     PlacePiece(col, piece);
     m_moveCount++;
 
