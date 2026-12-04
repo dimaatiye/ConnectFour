@@ -162,7 +162,7 @@ public:
 	 */
 	MiniMaxAi(char t_myPiece) : AiPlayer(t_myPiece)
 	{
-		m_maxDepth = 2;
+		m_maxDepth = 4;
 	}
 	/**
 	 * @brief Sets how many moves ahead the Minimax algorithm should search.

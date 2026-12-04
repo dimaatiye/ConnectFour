@@ -30,4 +30,6 @@ This was a guard put in place to see if when playing a tournament with many game
 A small check that quickly shows that there might be an error somewhere in the code. Thankfully across 4000+ games this didn't trigger once.
 
 
-  
+As part of Phase 4, Polishing the Frontend, we added animations to improve the visual presentation of the game. This included animations for pieces dropping into the board, the board rotating, and the gravity shift. These animations make the gameplay feel smoother and help players understand what is happening when the board changes.
+
+We also added code commentary using Doxygen. This involved adding clear explanations to our header files, including descriptions of classes, their purpose, and what each function does. This makes the code easier to understand, follow and maintain, especially for anyone looking at the project for the first time
