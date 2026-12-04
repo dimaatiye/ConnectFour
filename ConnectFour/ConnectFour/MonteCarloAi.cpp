@@ -51,6 +51,9 @@ double MonteCarloAi::CalculateUCT(Node* t_node)
 	{
 		return INFINITY;
 	}
+
+	//Formula Node wins / node visits + Exploration constant * sqrt(ln(parent visits)) / node visits
+
 	// LHS of the formula
 	double exploitation = (double)t_node->wins / t_node->visits;
 	//RHS of the formula
